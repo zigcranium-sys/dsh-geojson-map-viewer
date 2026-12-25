@@ -248,6 +248,18 @@ window.__ModuleLoader__.load({
         return { columns: [...columns], rows };
       }, [featureCollection]);
 
+            const groupLegend = useMemo(() => {
+        if (!featureCollection) return [];
+        const groups = new Map();
+        for (const feature of featureCollection.features ?? []) {
+          const props = feature.properties || {};
+          const label = props.group_label || props.group || 'Other';
+          const color = props.color || props['marker-color'] || props.group_color || '#4285f4';
+          if (!groups.has(label)) groups.set(label, { label, color, count: 0 });
+          groups.get(label).count += 1;
+        }
+        return [...groups.values()];
+      }, [featureCollection]);
       // Load Leaflet + CSS
       useEffect(() => {
         let cancelled = false;
@@ -462,7 +474,40 @@ window.__ModuleLoader__.load({
               }, t('loading', 'Loading map…'))
             : null,
         ),
-        // Toolbar row: View Data Table
+                groupLegend.length
+          ? h('div', {
+              style: {
+                display: 'flex', flexWrap: 'wrap', gap: 6,
+                padding: '8px 12px',
+                borderBottom: '1px solid var(--dsw-alias-border-l1)',
+                background: 'var(--dsw-alias-bg-base)',
+              },
+            },
+            groupLegend.map((g) => h('span', {
+              key: g.label,
+              title: `${g.label} (${g.count})`,
+              style: {
+                display: 'inline-flex', alignItems: 'center', gap: 5,
+                padding: '3px 8px',
+                borderRadius: 999,
+                border: '1px solid var(--dsw-alias-border-l1)',
+                background: 'var(--dsw-alias-bg-layer-1)',
+                color: 'var(--dsw-alias-label-primary)',
+                fontSize: 11,
+                whiteSpace: 'nowrap',
+              },
+            },
+              h('span', {
+                style: {
+                  width: 10, height: 10, borderRadius: '50%',
+                  background: g.color, display: 'inline-block',
+                },
+              }),
+              h('span', null, `${g.label} (${g.count})`),
+            )),
+          )
+          : null,
+               // Toolbar row: View Data Table
         h('div', {
           style: {
             display: 'flex', gap: 8, padding: '8px 12px',
