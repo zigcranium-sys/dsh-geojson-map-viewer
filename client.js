@@ -293,12 +293,18 @@ window.__ModuleLoader__.load({
         // pushed layers stay index-aligned with the table rows.
         const layers = [];
         const layer = L.geoJSON(featureCollection, {
-          pointToLayer: (feature, latlng) => L.circleMarker(latlng, {
-            radius: 6, fillColor: '#4285f4', fillOpacity: 0.8, color: '#fff', weight: 1,
-          }),
-          style: () => ({
-            color: '#4285f4', weight: 2, fillColor: '#4285f4', fillOpacity: 0.15,
-          }),
+                  pointToLayer: (feature, latlng) => {
+            const p = feature.properties || {};
+            const COLORS = { yingwu:'#d62728', huining:'#ff7f0e', sibe:'#2ca02c', soren:'#1f77b4', chahar:'#e6ab02', olot:'#9467bd', reference:'#555555' };
+            const color = p.color || p['marker-color'] || p.group_color || COLORS[p.group] || '#4285f4';
+            return L.circleMarker(latlng, { radius: 7, fillColor: color, fillOpacity: 0.9, color: '#fff', weight: 1.5 });
+          },
+          style: (feature) => {
+            const p = feature.properties || {};
+            const COLORS = { yingwu:'#d62728', huining:'#ff7f0e', sibe:'#2ca02c', soren:'#1f77b4', chahar:'#e6ab02', olot:'#9467bd', reference:'#555555' };
+            const color = p.color || p['marker-color'] || p.group_color || COLORS[p.group] || '#4285f4';
+            return { color, weight: 2, fillColor: color, fillOpacity: 0.18 };
+          },
           onEachFeature: (feature, lyr) => {
             layers.push(lyr);
             const props = feature.properties || {};
