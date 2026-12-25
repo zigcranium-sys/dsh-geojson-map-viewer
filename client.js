@@ -620,6 +620,11 @@ window.__ModuleLoader__.load({
                         style: {
                           cursor: 'pointer',
                           borderBottom: '1px solid var(--dsw-alias-border-l1)',
+                                                    borderTop: (() => {
+                            const prev = allRows[row.__index - 1];
+                            if (prev && prev.group_label === row.group_label) return undefined;
+                            return `3px solid ${row.color || '#4285f4'}`;
+                          })(),
                           background: focused
                             ? 'color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent)'
                             : row.__index % 2
